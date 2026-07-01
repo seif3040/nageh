@@ -1,0 +1,8 @@
+{
+  "name": "ناجح Dashboard",
+  "description": "ناجح - A highly organized Arabic-first success dashboard designed specifically for Egyptian high school seniors (Thanaweya Amma) to master study schedules, revision prioritizations, habits, goals, and prep metrics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "collections": [
+    {
+      "collectionId": "users",
+      "description": "User profiles and status",
+      "fields": [
+        { "name": "email", "type": "string" },
+        { "name": "username", "type": "string" },
+        { "name": "phoneNumber", "type": "string" },
+        { "name": "schoolName", "type": "string" },
+        { "name": "section", "type": "string" },
+        { "name": "isPremium", "type": "boolean" },
+        { "name": "isAdmin", "type": "boolean" },
+        { "name": "isApproved", "type": "boolean" },
+        { "name": "accentColor", "type": "string" },
+        { "name": "isTrialUsed", "type": "boolean" },
+        { "name": "trialEndsAt", "type": "string" },
+        { "name": "system", "type": "string" },
+        { "name": "stage", "type": "string" },
+        { "name": "grade", "type": "string" },
+        { "name": "ip", "type": "string" },
+        { "name": "location", "type": "string" },
+        { "name": "password", "type": "string" }
+      ]
+    },
+    {
+      "collectionId": "payments",
+      "description": "Payment requests from users",
+      "fields": [
+        { "name": "email", "type": "string" },
+        { "name": "username", "type": "string" },
+        { "name": "amount", "type": "number" },
+        { "name": "paymentMethod", "type": "string" },
+        { "name": "transactionId", "type": "string" },
+        { "name": "status", "type": "string" },
+        { "name": "createdAt", "type": "string" },
+        { "name": "imageUrl", "type": "string" }
+      ]
+    },
+    {
+      "collectionId": "notifications",
+      "description": "System notifications",
+      "fields": [
+        { "name": "title", "type": "string" },
+        { "name": "message", "type": "string" },
+        { "name": "type", "type": "string" },
+        { "name": "createdAt", "type": "string" },
+        { "name": "target", "type": "string" },
+        { "name": "isReadBy", "type": "array" }
+      ]
+    },
+    {
+      "collectionId": "config",
+      "description": "Application configuration",
+      "fields": [
+        { "name": "plans", "type": "array" },
+        { "name": "walletNumber", "type": "string" },
+        { "name": "instaPayAddress", "type": "string" },
+        { "name": "fawryCode", "type": "string" },
+        { "name": "bankAccount", "type": "string" },
+        { "name": "vodafoneCashNumber", "type": "string" },
+        { "name": "premiumFeatures", "type": "array" },
+        { "name": "features", "type": "array" }
+      ]
+    }
+  ]
+}
