@@ -10,9 +10,20 @@ import { getFirestore, collection, doc, getDocs, getDoc, setDoc, updateDoc, dele
 dotenv.config();
 
 // Initialize Firebase using Client SDK (server runs as unauthenticated)
-const firebaseConfig = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'firebase-applet-config.json'), 'utf8'));
+let firebaseConfig: any;
+try {
+  firebaseConfig = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'firebase-applet-config.json'), 'utf8'));
+} catch (err) {
+  console.log("Could not read firebase-applet-config.json, falling back to environment variables.");
+  firebaseConfig = {
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    apiKey: process.env.FIREBASE_API_KEY,
+    authDomain: process.env.FIREBASE_AUTH_DOMAIN,
+    firestoreDatabaseId: process.env.FIREBASE_DATABASE_ID || '(default)'
+  };
+}
 
-if (getApps().length === 0) {
+if (getApps().length === 0 && firebaseConfig.projectId) {
   console.log("Initializing Firebase Client for project:", firebaseConfig.projectId);
   initializeApp(firebaseConfig);
 }
