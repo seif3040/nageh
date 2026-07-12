@@ -4,26 +4,66 @@ import dotenv from "dotenv";
 import fs from "fs";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
-import { initializeApp, getApps, cert } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { initializeApp, getApps } from 'firebase/app';
+import { getFirestore, collection, doc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, query, where } from 'firebase/firestore';
 
 dotenv.config();
 
-// Initialize Firebase Admin
+// Initialize Firebase using Client SDK (server runs as unauthenticated)
 const firebaseConfig = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'firebase-applet-config.json'), 'utf8'));
 
 if (getApps().length === 0) {
-  console.log("Initializing Firebase Admin for project:", firebaseConfig.projectId);
-  initializeApp({
-    projectId: firebaseConfig.projectId
-  });
+  console.log("Initializing Firebase Client for project:", firebaseConfig.projectId);
+  initializeApp(firebaseConfig);
 }
 
-const firestore = (() => {
-  const dbId = firebaseConfig.firestoreDatabaseId || '(default)';
-  console.log("Using Firestore Database ID:", dbId);
-  return getFirestore(dbId);
-})();
+const db = getFirestore(getApps()[0], firebaseConfig.firestoreDatabaseId || '(default)');
+console.log("Using Firestore Database ID:", firebaseConfig.firestoreDatabaseId || '(default)');
+
+// Mock the firebase-admin Firestore API using the Client SDK
+const firestore = {
+  collection: (collName: string) => {
+    const collRef = collection(db, collName);
+    return {
+      get: async () => {
+        const snap = await getDocs(collRef);
+        return { docs: snap.docs.map(d => ({ data: () => d.data(), id: d.id, exists: true, ref: d.ref })), empty: snap.empty };
+      },
+      doc: (docId: string) => {
+        const documentRef = doc(db, collName, docId);
+        return {
+          get: async () => {
+            const d = await getDoc(documentRef);
+            return { data: () => d.data(), exists: d.exists(), id: d.id, ref: documentRef };
+          },
+          set: async (data: any) => setDoc(documentRef, data),
+          update: async (data: any) => updateDoc(documentRef, data),
+          delete: async () => deleteDoc(documentRef),
+          _ref: documentRef,
+          ref: documentRef
+        };
+      },
+      where: (field: string, op: any, value: any) => {
+        return {
+          get: async () => {
+            const q = query(collRef, where(field, op, value as any));
+            const snap = await getDocs(q);
+            return { docs: snap.docs.map(d => ({ data: () => d.data(), id: d.id, exists: true, ref: d.ref })), empty: snap.empty };
+          }
+        };
+      }
+    };
+  },
+  batch: () => {
+    const b = writeBatch(db);
+    return {
+      delete: (docWrapper: any) => {
+        b.delete(docWrapper._ref || docWrapper.ref || docWrapper);
+      },
+      commit: async () => b.commit()
+    };
+  }
+};
 
 const app = express();
 const PORT = 3000;
