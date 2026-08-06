@@ -118,7 +118,7 @@ export default function App() {
       if (response.ok) {
         const data = await response.json();
         if (data.user) {
-          setUser((prev) => prev ? { ...prev, isPremium: data.user.isPremium } : data.user);
+          setUser((prev) => prev ? { ...prev, ...data.user } : data.user);
           setPaymentStatus(data.paymentStatus);
           setPaymentDetails(data.paymentDetails);
         }
@@ -247,12 +247,12 @@ export default function App() {
     grade: string = '3',
     system: string = 'thanaweya'
   ): Subject[] => {
-    const baseSubjects = getInitialSubjects(sect, stage, grade, system);
+    const baseSubjects = getInitialSubjects(sect, stage, grade, system) || [];
     return baseSubjects.map(sub => ({
       ...sub,
-      chapters: sub.chapters?.map(ch => ({
+      chapters: (sub.chapters || []).map(ch => ({
         ...ch,
-        lessons: ch.lessons?.map(les => ({
+        lessons: (ch.lessons || []).map(les => ({
           ...les,
           isCompleted: false,
           isRevised: false,
@@ -312,22 +312,46 @@ export default function App() {
         setCurrentSection(activeSect);
 
         const storedSubjects = localStorage.getItem(`success_${email}_subjects`);
-        setSubjects(storedSubjects ? JSON.parse(storedSubjects) : []);
+        let parsedSubjects = null;
+        if (storedSubjects) {
+          try { parsedSubjects = JSON.parse(storedSubjects); } catch (e) { console.error("Error parsing subjects", e); }
+        }
+        setSubjects(parsedSubjects && Array.isArray(parsedSubjects) ? parsedSubjects : getZeroedSubjects(activeSect, user.stage, user.grade, user.system));
 
         const storedTasks = localStorage.getItem(`success_${email}_tasks`);
-        setTasks(storedTasks ? JSON.parse(storedTasks) : []);
+        let parsedTasks = null;
+        if (storedTasks) {
+          try { parsedTasks = JSON.parse(storedTasks); } catch (e) { console.error("Error parsing tasks", e); }
+        }
+        setTasks(parsedTasks && Array.isArray(parsedTasks) ? parsedTasks : getZeroedTasks());
 
         const storedHabits = localStorage.getItem(`success_${email}_habits`);
-        setHabits(storedHabits ? JSON.parse(storedHabits) : []);
+        let parsedHabits = null;
+        if (storedHabits) {
+          try { parsedHabits = JSON.parse(storedHabits); } catch (e) { console.error("Error parsing habits", e); }
+        }
+        setHabits(parsedHabits && Array.isArray(parsedHabits) ? parsedHabits : getZeroedHabits());
 
         const storedGoals = localStorage.getItem(`success_${email}_goals`);
-        setGoals(storedGoals ? JSON.parse(storedGoals) : []);
+        let parsedGoals = null;
+        if (storedGoals) {
+          try { parsedGoals = JSON.parse(storedGoals); } catch (e) { console.error("Error parsing goals", e); }
+        }
+        setGoals(parsedGoals && Array.isArray(parsedGoals) ? parsedGoals : getZeroedGoals());
 
         const storedNotes = localStorage.getItem(`success_${email}_notes`);
-        setNotes(storedNotes ? JSON.parse(storedNotes) : []);
+        let parsedNotes = null;
+        if (storedNotes) {
+          try { parsedNotes = JSON.parse(storedNotes); } catch (e) { console.error("Error parsing notes", e); }
+        }
+        setNotes(parsedNotes && Array.isArray(parsedNotes) ? parsedNotes : []);
 
         const storedLogs = localStorage.getItem(`success_${email}_sessions_log`);
-        setSessionsLog(storedLogs ? JSON.parse(storedLogs) : []);
+        let parsedLogs = null;
+        if (storedLogs) {
+          try { parsedLogs = JSON.parse(storedLogs); } catch (e) { console.error("Error parsing logs", e); }
+        }
+        setSessionsLog(parsedLogs && Array.isArray(parsedLogs) ? parsedLogs : []);
       } catch (e) {
         console.error("Local storage dynamic loading failed", e);
       }

@@ -826,6 +826,41 @@ app.get("/api/admin/users", async (req, res) => {
   }
 });
 
+// Admin Approve Student Account
+app.post("/api/admin/users/approve", async (req, res) => {
+  try {
+    const { adminEmail, targetEmail } = req.body;
+    if (!adminEmail || !isUserAdmin(adminEmail)) {
+      return res.status(403).json({ error: "غير مصرح لك بالوصول إلى لوحة التحكم للأدمن." });
+    }
+
+    const normalizedTarget = targetEmail.trim().toLowerCase();
+    const userDoc = await firestore.collection('users').doc(normalizedTarget).get();
+    if (!userDoc.exists) {
+      return res.status(404).json({ error: "المستخدم غير موجود." });
+    }
+
+    await firestore.collection('users').doc(normalizedTarget).update({ isApproved: true });
+
+    // Send a real notification to the user
+    const notifId = `approve_${Date.now()}`;
+    await firestore.collection('notifications').doc(notifId).set({
+      id: notifId,
+      title: "تم تفعيل حسابك بنجاح! 🎉",
+      message: "أهلاً بك في منصة ناجح! تم تفعيل حسابك من قبل الإدارة، يمكنك الآن البدء في تتبع دروسك ومراجعتك بذكاء.",
+      type: "success",
+      target: normalizedTarget,
+      createdAt: new Date().toISOString(),
+      isReadBy: []
+    });
+
+    res.json({ success: true, message: "تمت الموافقة على حساب الطالب وتفعيله بنجاح." });
+  } catch (err: any) {
+    console.error("Approve Student Error:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Admin Delete User
 app.post("/api/admin/users/delete-single", async (req, res) => {
   try {

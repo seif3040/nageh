@@ -143,7 +143,13 @@ export function getInitialSubjects(
   grade: string = '3',
   system: string = 'thanaweya'
 ): Subject[] {
-  if (stage === 'preparatory') {
+  // Normalize parameters to avoid null/falsy bugs
+  const activeStage = stage || 'secondary';
+  const activeGrade = grade || '3';
+  const activeSystem = system || 'thanaweya';
+  const activeSection = section || 'science_science';
+
+  if (activeStage === 'preparatory') {
     return [
       {
         id: 'arabic',
@@ -274,7 +280,7 @@ export function getInitialSubjects(
     ];
   }
 
-  if (stage === 'secondary' && (grade === '1' || grade === '2')) {
+  if (activeStage === 'secondary' && (activeGrade === '1' || activeGrade === '2')) {
     return [
       {
         id: 'arabic',
@@ -561,7 +567,7 @@ export function getInitialSubjects(
     }
   ];
 
-  if (section === 'science_science') {
+  if (activeSection === 'science_science') {
     return [
       ...common,
       ...scientificCommon,
@@ -620,7 +626,7 @@ export function getInitialSubjects(
         ]
       }
     ];
-  } else if (section === 'science_math') {
+  } else if (activeSection === 'science_math') {
     return [
       ...common,
       ...scientificCommon,
@@ -772,6 +778,9 @@ export function getInitialSubjects(
       }
     ];
   }
+
+  // Fallback return if no conditions are matched
+  return common;
 }
 
 export const INITIAL_HABITS: Habit[] = [
